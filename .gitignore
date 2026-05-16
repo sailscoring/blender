@@ -1,6 +1,16 @@
 # Transient context loaded during the initial design session; deleted after.
 seed-docs/
 
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Output artefacts from optimisation runs (per-fleet report dirs)
+out/
+
 # OS / editor cruft
 .DS_Store
 *.swp
