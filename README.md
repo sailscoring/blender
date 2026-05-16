@@ -25,6 +25,15 @@ For each fleet, the tool reports:
 
 ## Documentation
 
+### Findings
+
+- [**Recommended Series-1 profile**](docs/findings/recommended-profile.md) — best honest answer from the data we have so far
+- [2025 HYC Tuesday Puppeteer HPH](docs/findings/2025-tuesday-puppeteer-hph/README.md) — first real-data finding
+- [2024 HYC Tuesday Puppeteer HPH](docs/findings/2024-tuesday-puppeteer-hph/README.md) — second season, opposite optimum
+- [2024 vs 2025 comparison](docs/findings/2024-vs-2025-puppeteer-hph-comparison.md) — cross-season analysis with bootstrap CIs
+
+### Design
+
 - [Problem statement](docs/design/problem-statement.md) — the thesis, the fairness intuition, what "done" looks like
 - [Objective function](docs/design/objective.md) — the scalar the optimiser minimises
 - [Evaluation pipeline](docs/design/evaluation-pipeline.md) — how one parameter set is evaluated end-to-end

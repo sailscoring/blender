@@ -1,5 +1,7 @@
 # Puppeteer HPH — 2024 vs 2025 comparison
 
+> **For the bottom-line "what should I actually use" answer derived from this comparison, see [`recommended-profile.md`](recommended-profile.md).** This document is the analysis behind it.
+
 Cross-season comparison of the per-season optima from the two analyses to date:
 
 - [`2024-tuesday-puppeteer-hph/README.md`](2024-tuesday-puppeteer-hph/README.md)
