@@ -211,18 +211,27 @@ def detect_dnf_scoring(sw: dict) -> str:
 
 
 def parse_time(t: str | None) -> str | None:
-    """Normalise the three Sailwave time formats to HH:MM:SS."""
+    """Normalise the Sailwave time formats to HH:MM:SS.
+
+    Seen in real files: HH:MM:SS, HH.MM.SS, HHMMSS, and HH:MM (no seconds).
+    """
     if not t:
         return None
     t = t.strip()
     if not t:
         return None
-    if ":" in t:
+    if t.count(":") == 2:
         return t
-    if "." in t:
+    if t.count(":") == 1:
+        return t + ":00"
+    if t.count(".") == 2:
         return t.replace(".", ":")
+    if t.count(".") == 1:
+        return t.replace(".", ":") + ":00"
     if len(t) == 6 and t.isdigit():
         return f"{t[0:2]}:{t[2:4]}:{t[4:6]}"
+    if len(t) == 4 and t.isdigit():
+        return f"{t[0:2]}:{t[2:4]}:00"
     return None
 
 
@@ -231,19 +240,30 @@ def hms_to_seconds(t: str) -> int:
     return h * 3600 + m * 60 + s
 
 
-def parse_start_string(s: str) -> tuple[str, str] | None:
-    """Sailwave race-starts payload: 'Fleet^<NAME>^...|HH.MM.SS|...'"""
+def parse_start_string(s: str) -> tuple[tuple[str, ...], str] | None:
+    """Sailwave race-starts payload: 'Fleet^<NAME>^...|HH.MM.SS|...'
+
+    Some files (seen in 2024 HYC data) put two fleets in one start by
+    repeating the 'Fleet^<NAME>^' pattern: 'Fleet^A^^^Fleet^B^^^...'.
+    Both A and B share the same gun. We return every fleet name found
+    in the head so the caller can match any of them.
+    """
     parts = s.split("|")
     if len(parts) < 2:
         return None
-    head = parts[0].split("^")
-    if len(head) < 2:
+    tokens = parts[0].split("^")
+    fleets: list[str] = []
+    for i, tok in enumerate(tokens):
+        if tok == "Fleet" and i + 1 < len(tokens):
+            name = tokens[i + 1].strip()
+            if name:
+                fleets.append(name)
+    if not fleets:
         return None
-    fleet_name = head[1].strip()
     start_time = parse_time(parts[1])
-    if not fleet_name or not start_time:
+    if not start_time:
         return None
-    return fleet_name, start_time
+    return tuple(fleets), start_time
 
 
 # -------------------------------------------------------------------
@@ -375,7 +395,7 @@ def extract_fleet_series(sw: dict, fleet_name: str, series_index: int) -> FleetS
         start_time: str | None = None
         for raw_start in (race_rec.get("starts", {}) or {}).values():
             parsed = parse_start_string(raw_start)
-            if parsed and parsed[0] == fleet_name:
+            if parsed and fleet_name in parsed[0]:
                 start_time = parsed[1]
                 break
 
