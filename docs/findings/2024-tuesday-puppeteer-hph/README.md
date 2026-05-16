@@ -103,11 +103,32 @@ Solid (optimum) and dashed (defaults) lines **almost overlap** across the whole 
 
 The optimum's win comes from a small number of boats whose trajectories *do* diverge — the extreme-branch resets. Those boats' adjusted handicaps tighten the points distribution in Series 2 enough to drive the 5.3% improvement.
 
+## Is the optimum stable? (Bootstrap)
+
+The optimum reported above is one number per parameter, but a single optimum tells us nothing about how *robust* the recommendation is. A bootstrap test answers: if a different mix of races had happened (same fleet, same weather, but with some races repeated and others missing), would the optimiser have landed in the same place?
+
+The bootstrap procedure: resample the races within each series (with replacement; same race count per series), re-run the optimiser on each resample, and look at the distribution of optima across all 100 resamples. A tight distribution → stable optimum, robust recommendation. A wide distribution → the data doesn't strongly support any specific recommendation.
+
+| Parameter | Bootstrap 5–95 % CI | Search bounds |
+|---|---|---|
+| `alphaUp`            | [0.001, 0.593] | [0.0, 0.6] |
+| `alphaDown`          | [0.001, 0.593] | [0.0, 0.6] |
+| `alphaUpReduced`     | [0.003, 0.585] | [0.0, 0.6] |
+| `alphaDownReduced`   | [0.004, 0.594] | [0.0, 0.6] |
+| `sdOver`             | [0.583, 2.901] | [0.5, 3.0] |
+| `sdUnder`            | [0.569, 2.370] | [0.5, 3.0] |
+
+**SWNHC2015 shape conformance held in only 5 of 100 resamples.**
+
+The CIs span almost the entire search space for every parameter. The "winsorising" optimum reported above is one local solution among many roughly-equivalent ones — small changes in which races are sampled produce wildly different optima (sometimes the winsorising shape, sometimes 2025's high-blend shape, sometimes something else again). See the [comparison doc](../2024-vs-2025-puppeteer-hph-comparison.md) for what this means across seasons.
+
+The 5.3 % F improvement itself is real (every aggressive enough profile lands somewhere in this range and produces similar improvements), but the *shape* of the recommended profile shouldn't be over-interpreted.
+
 ## Caveats
 
-- **Single season; the 2024 vs 2025 optima disagree** on the shape of the right warm-up profile (see [`docs/findings/2024-vs-2025-puppeteer-hph-comparison.md`](../2024-vs-2025-puppeteer-hph-comparison.md)). This is a yellow flag for the thesis that a single recommended profile generalises.
-- **No bootstrap CI** — needed to test whether 5.3% is signal or noise on this season.
-- **Multimodality is likely** — the landscape has shallow basins on the σ parameters, and the dramatically different 2024 vs 2025 optima at similar F improvements suggest multiple roughly-equivalent regions exist.
+- **The 2024 vs 2025 optima disagree** on the shape of the right warm-up profile (see [comparison doc](../2024-vs-2025-puppeteer-hph-comparison.md)). With bootstrap CIs spanning nearly the entire search space in both seasons, this is consistent with a flat objective landscape rather than two genuinely different season-specific answers.
+- **Bootstrap CIs are wide** (see section above). The headline F improvement is robust; the specific parameter values are not.
+- **Multimodality is essentially confirmed.** The landscape has shallow basins everywhere; the optimiser lands in different ones depending on the resample.
 
 ## Reproduce
 

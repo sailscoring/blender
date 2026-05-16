@@ -91,10 +91,31 @@ Real structure across the parameters, not a flat region. `alphaDown` shows monot
 
 Series 1 (races 1–4): solid lines (optimised) spread visibly more than dashed (defaults). Under the optimum, slow boats climb sharply toward realistic handicaps; fast boats descend less aggressively. By Series 2 the optimised trajectories have established realistic handicaps; the default trajectories are still working their way there.
 
+## Is the optimum stable? (Bootstrap)
+
+The optimum reported above is one number per parameter, but a single optimum tells us nothing about how *robust* the recommendation is. A bootstrap test answers: if a different mix of races had happened (same fleet, same weather, but with some races repeated and others missing), would the optimiser have landed in the same place?
+
+The bootstrap procedure: resample the races within each series (with replacement; same race count per series), re-run the optimiser on each resample, and look at the distribution of optima across all 100 resamples. A tight distribution → stable optimum, robust recommendation. A wide distribution → the data doesn't strongly support any specific recommendation.
+
+| Parameter | Bootstrap 5–95 % CI | Search bounds |
+|---|---|---|
+| `alphaUp`            | [0.007, 0.589] | [0.0, 0.6] |
+| `alphaDown`          | [0.009, 0.596] | [0.0, 0.6] |
+| `alphaUpReduced`     | [0.017, 0.577] | [0.0, 0.6] |
+| `alphaDownReduced`   | [0.005, 0.571] | [0.0, 0.6] |
+| `sdOver`             | [0.687, 2.758] | [0.5, 3.0] |
+| `sdUnder`            | [0.573, 2.522] | [0.5, 3.0] |
+
+**SWNHC2015 shape conformance held in only 2 of 100 resamples.**
+
+The CIs span almost the entire search space for every parameter. This is a clear signal that **the optimum is not stable**: small changes in which races are sampled produce wildly different optima. The specific profile reported in the previous sections is one local solution among many roughly-equivalent ones — see the [comparison doc](../2024-vs-2025-puppeteer-hph-comparison.md) for what this means across seasons.
+
+The 6.7 % F improvement itself is real (every aggressive enough profile lands somewhere in this range and produces similar improvements), but the *shape* of the recommended profile shouldn't be over-interpreted.
+
 ## Caveats
 
-- **Single season, no cross-season validation.** The 6.7% improvement could be an artefact of this particular fleet/season; another HYC season's data would test that.
-- **No bootstrap CI.** A resample-based confidence interval would distinguish signal from noise on the optimum; not run for this report. ~7 min of compute.
+- **Single season, no cross-season validation.** The 6.7 % improvement could be an artefact of this particular fleet/season; another HYC season's data would test that — see [`2024-tuesday-puppeteer-hph/`](../2024-tuesday-puppeteer-hph/) and the comparison.
+- **Bootstrap CIs are wide** (see section above). The headline F improvement is robust; the specific parameter values are not.
 - **Cohort `N = 3` excludes boats that missed any series.** 21 of the 24 Series-3 starters qualify; the 3 missing are lightly-raced campaigners whose absence shouldn't bias the result.
 - **Series 1 starting TCFs are taken from Sailwave as ground truth.** The handicaps that produced this result are the actual race-1 ratings HYC used — not an idealised reset.
 
