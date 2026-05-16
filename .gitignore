@@ -1,0 +1,6 @@
+# Transient context loaded during the initial design session; deleted after.
+seed-docs/
+
+# OS / editor cruft
+.DS_Store
+*.swp
