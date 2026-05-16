@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """blender — search NHC1 series-1 blend parameters that yield the fairest
-racing across series 2-4 of a four-series season.
+racing across the remaining series of a season.
+
+The first --series file is the tuning series (its blend parameters are
+optimised); every remaining file is scored with the SWNHC2015 defaults
+and contributes to the objective F.
 
 Design: docs/design/. This is the spike implementation — one file, scipy DE,
 matplotlib reports. Built to get to first findings on real HYC data, not to
@@ -8,7 +12,7 @@ live forever.
 
 Usage:
     python blender.py optimize \\
-        --series s1.json s2.json s3.json s4.json \\
+        --series s1.json s2.json s3.json \\
         --fleet "Class 1 HPH" \\
         --out out/class-1-hph
 """
@@ -438,12 +442,18 @@ def list_fleets(sw: dict) -> list[str]:
 
 
 def load_season(paths: list[Path], fleet_name: str) -> Season:
-    """Parse all four Sailwave files and extract the target fleet."""
-    if len(paths) != 4:
-        sys.exit(f"expected 4 Sailwave files, got {len(paths)}")
+    """Parse all Sailwave files and extract the target fleet.
+
+    The first file is the series whose blend parameters are tuned;
+    every remaining file is scored with the SWNHC2015 defaults and
+    contributes to the objective F.
+    """
+    if len(paths) < 2:
+        sys.exit(f"need at least 2 Sailwave files (1 tuning + 1+ assessment), "
+                 f"got {len(paths)}")
     files = [load_sailwave_json(p) for p in paths]
     series = [extract_fleet_series(f, fleet_name, i) for i, f in enumerate(files)]
-    # Inherit DNF scoring from series 1 (per docs/design/evaluation-pipeline.md).
+    # Inherit DNF scoring from the tuning series (series 1).
     dnf = detect_dnf_scoring(files[0])
     return Season(fleet_name=fleet_name, series=series, dnf_scoring=dnf)
 
@@ -783,10 +793,15 @@ def write_report(season: Season, opt: dict[str, Any], min_races: int,
     f_opt = opt["F_optimum"]
     f_def = opt["F_default"]
     improvement = (f_def - f_opt) / f_def * 100 if f_def > 0 else 0.0
+    n_assess = len(opt["per_series_cov_optimum"])
+    last_idx = n_assess + 1
     lines.append("")
     lines.append("| Metric | Optimum | Default | Δ |")
     lines.append("|--------|--------:|--------:|--:|")
-    lines.append(f"| F (gross, mean CoV series 2-4) | {f_opt:.4f} | {f_def:.4f} | {improvement:+.1f}% |")
+    lines.append(
+        f"| F (gross, mean CoV series 2-{last_idx}) | "
+        f"{f_opt:.4f} | {f_def:.4f} | {improvement:+.1f}% |"
+    )
     for i, (co, cd) in enumerate(zip(opt["per_series_cov_optimum"],
                                      opt["per_series_cov_default"]), start=2):
         lines.append(f"| CoV series {i} (gross) | {co:.4f} | {cd:.4f} | — |")
@@ -1020,8 +1035,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     opt = sub.add_parser("optimize", help="search series-1 params for a fleet")
-    opt.add_argument("--series", nargs=4, required=True, metavar="JSON",
-                     help="4 Sailwave .json files, series 1..4 in order")
+    opt.add_argument("--series", nargs="+", required=True, metavar="JSON",
+                     help="Sailwave .json files; first is the tuning series, "
+                          "remaining (>=1) are assessment series (>=2 files total)")
     opt.add_argument("--fleet", required=True,
                      help="fleet name (compfleet) — use `fleets` to list")
     opt.add_argument("--out", default="out", help="output directory")
