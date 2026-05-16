@@ -50,13 +50,22 @@ Rank-shift evidence vs the SWNHC2015 default, for each assessment series:
 | 2025 | S2 | 6 / 21 | 3 | 100 → 102 | 1 → 1 |
 | 2025 | S3 | 4 / 21 | 1 | 80 → 76 | 1 → 3 |
 
-**The visible effect is modest** — a handful of boats finish in a slightly different rank, a few extra boats end up within 5 points of the winner. The headline F improvement of 1–2 % isn't a dramatic transformation of the leaderboard. It's a real, repeatable nudge.
+And the per-series coefficient of variation (the F components):
+
+| Year | Series | CoV default | CoV recommended | Δ |
+|------|-------|-----------:|----------------:|--:|
+| 2024 | S2 | 0.4563 | **0.4592** | +0.6 % (slightly worse) |
+| 2024 | S3 | 0.4247 | 0.4141 | −2.5 % |
+| 2025 | S2 | 0.3721 | 0.3616 | −2.8 % |
+| 2025 | S3 | 0.4781 | 0.4742 | −0.8 % |
+
+**The visible effect is modest** — a handful of boats finish in a slightly different rank, a few extra boats end up within 5 points of the winner. The headline aggregate F improvement of 1–2 % isn't a dramatic transformation of the leaderboard. It's a real, repeatable aggregate nudge that hides an inconsistent per-series story (see caveats).
 
 ## Honest caveats
 
-- **The improvement is small** (1–2 % F across the two seasons; rank shifts measured in single digits per series). The 5–7 % headlines in the per-season analyses were overfit to one season each.
+- **The improvement is small** (1–2 % aggregate F across the two seasons; rank shifts measured in single digits per series). The 5–7 % headlines in the per-season analyses were overfit to one season each.
 - **Two seasons of one fleet is a thin evidence base.** A third HYC season, a different fleet (Squib HPH in the same files), or different conditions could change this.
-- **The supporting metrics are mixed.** In 2024 Series 2, the doubled-alphas profile slightly *widens* the points spread (103 → 111) and *reduces* boats-within-5-of-winner (2 → 1) despite F improving. F (a coefficient of variation) can move opposite to other "tightness" metrics in low-signal cases.
+- **The per-series story is inconsistent across the two seasons.** In 2025, the improvement is concentrated in Series 2 (CoV −2.8 %) as the thesis predicts — the warm-up's effect is biggest in the series closest to it. In 2024, the pattern inverts: S2's CoV gets *slightly worse* (+0.6 %, with spread widening 103 → 111 and boats-within-5-of-winner dropping 2 → 1) and the entire aggregate improvement comes from S3 (CoV −2.5 %). The recommendation produces a reliable aggregate F improvement but *which series it improves* is not consistent across seasons — yet more evidence of the noise and multimodality documented in the [comparison doc](2024-vs-2025-puppeteer-hph-comparison.md).
 - **More aggressive profiles do more visible work** at the cost of being harder to defend from the data:
   - *Symmetric high* (`alphaUp=0.60, alphaDown=0.60, alphaUpReduced=0.30, alphaDownReduced=0.30`): 10 of 21 boats shift ≥2 places in 2025 S2 (vs 6 with doubled alphas). Avg F 0.4258 vs 0.4273. The cost: abandons SWNHC2015's deliberate over/under asymmetry. Worth trying if a scorer wants visibly more movement and is comfortable diverging from Eskdale's design.
   - *Asymmetric triple* (`alphaUp=0.60, alphaDown=0.45, alphaUpReduced=0.45, alphaDownReduced=0.225`): slightly best F (avg 0.4251) at the cost of breaking the 2:1 ratios.
