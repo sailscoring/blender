@@ -9,23 +9,42 @@ Both seasons used the same fleet (HYC Tuesday Puppeteer HPH), the same analysis 
 
 If the thesis — *an aggressive Series-1 NHC1 profile yields fairer Series-2+ racing* — produces a single recommended profile that generalises across seasons, the two optima should look similar. **They don't.**
 
-## Side-by-side
+## What changed in Series 2 standings, side-by-side
 
-| | 2024 (no Mini) | 2025 (no Mini) |
+| Metric | 2024 (no Mini) | 2025 (no Mini) |
 |---|--:|--:|
 | Cohort size | 23 | 21 |
-| Race count (S1 / S2 / S3) | 5 / 5 / 5 | 4 / 5 / 4 |
-| `F` default | 0.4405 | 0.4251 |
-| `F` optimum | 0.4172 | 0.3966 |
-| **Improvement** | **−5.3 %** | **−6.7 %** |
-| CoV Series 2 | 0.4563 → 0.4251 | 0.3721 → 0.3272 |
-| CoV Series 3 | 0.4247 → 0.4093 | 0.4781 → 0.4660 |
+| **Boats moved ≥2 places** | **11 of 23** | **12 of 21** |
+| Boats moved ≥4 places | 4 | 8 |
+| Mean &#124;rank shift&#124; | 1.8 places | 3.1 places |
+| Max rank shift | 9 places | 10 places |
+| Points spread (1st to last) | 103 → 93 | 100 → 86 |
+| Within 5 pts of winner | 2 → 4 | 1 → 2 |
+| Bottom-third / top-third pts ratio | 3.39 → 2.96 | 2.33 → 1.98 |
+
+## What changed in Series 3 standings (the head-start has decayed)
+
+| Metric | 2024 (no Mini) | 2025 (no Mini) |
+|---|--:|--:|
+| Boats moved ≥2 places | 11 of 23 | 8 of 21 |
+| Boats moved ≥4 places | 1 | 1 |
+| Points spread (1st to last) | 106 → 104 | 80 → 81 |
+| Bottom-third / top-third pts ratio | 2.93 → 2.67 | 3.10 → 2.99 |
+
+Both seasons show the same time-decay pattern: visible reshuffle in the series right after the warm-up, almost nothing two series out.
+
+## Optima side-by-side
+
+| Parameter | 2024 (no Mini) | 2025 (no Mini) |
+|---|--:|--:|
 | `alphaUp`           | **0.034** | 0.435 |
 | `alphaDown`         | **0.001** | **0.589** |
 | `alphaUpReduced`    | **0.558** | 0.027 |
 | `alphaDownReduced`  | **0.600** | 0.192 |
 | `sdOver`            | 2.26  | 1.47 |
 | `sdUnder`           | 1.50  | 1.50 |
+| `F` default → optimum | 0.4405 → 0.4172 | 0.4251 → 0.3966 |
+| **F improvement** | **−5.3 %** | **−6.7 %** |
 
 ## Two opposite philosophies, same improvement
 

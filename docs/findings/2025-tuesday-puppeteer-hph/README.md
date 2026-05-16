@@ -26,13 +26,36 @@ The analysis treats Series 1 as the tuning series; Series 2 and Series 3 are sco
 
 ## Headline
 
-| Metric | Default | Optimum | Δ |
-|---|--:|--:|--:|
-| **F** (mean within-series CoV of gross points across S2+S3) | 0.4251 | 0.3966 | **−6.7%** |
-| CoV Series 2 (gross) | 0.3721 | 0.3272 | −12.1% |
-| CoV Series 3 (gross) | 0.4781 | 0.4660 | −2.5% |
+Under the optimised Series-1 warm-up vs the SWNHC2015 defaults:
 
-Most of the improvement is concentrated in Series 2 — the series nearest in time to the tuned warm-up. By Series 3 the standard SWNHC2015 has had Series 2 to catch up, and the gap narrows. This is consistent with the thesis: an aggressive Series-1 warm-up provides a head start that the standard algorithm can replicate over enough subsequent racing, but only gradually.
+- **Series 2**: 12 of 21 cohort boats shift by ≥2 places (8 by ≥4 places; max shift 10 places). Points spread from 1st to last narrows 100 → 86. The leaderboard is meaningfully reshaped.
+- **Series 3**: 8 of 21 boats shift by ≥2 places (only 1 by ≥4; max 7). Points spread essentially unchanged (80 → 81). The head-start has largely decayed.
+
+The aggregate objective `F` (mean within-series CoV of gross points across S2+S3) drops from 0.4251 to 0.3966 (−6.7 %). Most of that is the Series 2 CoV improvement (0.3721 → 0.3272, −12.1 %); Series 3 contributes a smaller change (0.4781 → 0.4660, −2.5 %).
+
+The pattern is consistent with the thesis: an aggressive Series-1 warm-up provides a head start that the standard algorithm can replicate over enough subsequent racing, but only gradually.
+
+## What changed in the standings
+
+Per-series numbers comparing the optimised Series-1 warm-up against the SWNHC2015 defaults.
+
+### Series 2
+
+- **12 of 21 cohort boats** moved by ≥2 places (8 by ≥4); mean |shift| = 3.1 places; max = 10.
+- **Points spread** (1st to last): 100 → 86.
+- **Within 5 pts of winner**: 1 → 2 boats.
+- **Bottom-third / top-third points ratio**: 2.33 → 1.98 (closer to 1 = flatter distribution).
+
+The boats that previously cruised at the front have higher points totals under the optimum (worse finishes); the back of the fleet catches up. *Yellow Peril*'s win is no longer a runaway (20 pts → 38 pts). *Trick or Treat* drops 7 places, *Ibis* drops 8. The full Top-10 side-by-side table is in [`auto-report.md`](auto-report.md).
+
+### Series 3
+
+- **8 of 21 cohort boats** moved by ≥2 places (1 by ≥4); mean |shift| = 1.4 places; max = 7.
+- **Points spread** (1st to last): 80 → 81.
+- **Within 5 pts of winner**: 1 → 1 boats.
+- **Bottom-third / top-third points ratio**: 3.10 → 2.99.
+
+Modest residual movement only; one notable change (*Gepetto* moves up 7 places). By Series 3 the SWNHC2015 defaults have had a full Series 2 to update handicaps, and the gap between the two profiles has mostly closed.
 
 ## Recommended Series-1 profile
 

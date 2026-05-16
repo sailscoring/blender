@@ -21,13 +21,36 @@ DNF scoring: A5.2 (`seriesEntries`), inherited from Series 1.
 
 ## Headline
 
-| Metric | Default | Optimum | Δ |
-|---|--:|--:|--:|
-| **F** (mean within-series CoV of gross points across S2+S3) | 0.4405 | 0.4172 | **−5.3%** |
-| CoV Series 2 (gross) | 0.4563 | 0.4251 | −6.8% |
-| CoV Series 3 (gross) | 0.4247 | 0.4093 | −3.6% |
+Under the optimised Series-1 warm-up vs the SWNHC2015 defaults:
 
-Same pattern as 2025: most of the improvement is concentrated in the series nearest in time to the tuned warm-up.
+- **Series 2**: 11 of 23 cohort boats shift by ≥2 places (4 by ≥4; max shift 9). Points spread narrows 103 → 93. Within 5 pts of the winner: 2 → 4 boats.
+- **Series 3**: 11 of 23 boats shift by ≥2 places (only 1 by ≥4; max 4). Points spread essentially unchanged (106 → 104). The head-start has largely decayed.
+
+The aggregate objective `F` (mean within-series CoV of gross points across S2+S3) drops from 0.4405 to 0.4172 (−5.3 %). Most of that is Series 2 (0.4563 → 0.4251, −6.8 %); Series 3 contributes a smaller change (0.4247 → 0.4093, −3.6 %).
+
+Same shape as the 2025 finding: the warm-up's effect is concentrated in the series nearest in time and decays by the series after that.
+
+## What changed in the standings
+
+Per-series numbers comparing the optimised Series-1 warm-up against the SWNHC2015 defaults.
+
+### Series 2
+
+- **11 of 23 cohort boats** moved by ≥2 places (4 by ≥4); mean |shift| = 1.8 places; max = 9.
+- **Points spread** (1st to last): 103 → 93.
+- **Within 5 pts of winner**: 2 → 4 boats — the leaderboard's front is tighter.
+- **Bottom-third / top-third points ratio**: 3.39 → 2.96 (closer to 1 = flatter distribution).
+
+A handful of dramatic moves drive the headline: *Trick or Treat* moves from rank 10 to rank 1 (a 9-place shift). Most boats are within a place or two of their default-profile rank. The full Top-10 side-by-side table is in [`auto-report.md`](auto-report.md).
+
+### Series 3
+
+- **11 of 23 cohort boats** moved by ≥2 places (1 by ≥4); mean |shift| = 1.3 places; max = 4.
+- **Points spread** (1st to last): 106 → 104.
+- **Within 5 pts of winner**: 1 → 1 boats.
+- **Bottom-third / top-third points ratio**: 2.93 → 2.67.
+
+Subtle reshuffle only; no big movers. By Series 3 the SWNHC2015 defaults have caught up.
 
 ## Recommended Series-1 profile
 

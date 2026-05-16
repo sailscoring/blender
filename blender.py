@@ -682,6 +682,113 @@ def cov(values: Iterable[float]) -> float:
     return sd / mu
 
 
+# -------------------------------------------------------------------
+# Reader-friendly metrics — translate CoV into rank/points language
+# -------------------------------------------------------------------
+@dataclass
+class SeriesDistribution:
+    """Properties of one series' gross-points distribution across the cohort."""
+    cohort_size: int
+    points_range: float          # max - min (1st to last)
+    within_5_of_winner: int      # cohort boats within 5 pts of the leader
+    bottom_top_ratio: float      # bottom-third pts sum / top-third pts sum
+
+
+def compute_series_distribution(result: "SeriesResult", cohort: set[str]) -> SeriesDistribution:
+    pts = series_gross_points(result, cohort)
+    vals = sorted(pts.values())
+    n = len(vals)
+    if n == 0:
+        return SeriesDistribution(0, 0.0, 0, 0.0)
+    leader = vals[0]
+    within_5 = sum(1 for p in vals if p <= leader + 5)
+    third = max(1, n // 3)
+    top_sum = sum(vals[:third])
+    bottom_sum = sum(vals[-third:])
+    ratio = bottom_sum / top_sum if top_sum > 0 else 0.0
+    return SeriesDistribution(
+        cohort_size=n,
+        points_range=vals[-1] - vals[0],
+        within_5_of_winner=within_5,
+        bottom_top_ratio=ratio,
+    )
+
+
+@dataclass
+class RankShiftSummary:
+    """How much did boats' ranks change between two profiles' series scoring?"""
+    moved_up: int
+    moved_down: int
+    unchanged: int
+    shifted_2_or_more: int
+    shifted_4_or_more: int
+    mean_abs_shift: float
+    max_abs_shift: int
+
+
+def compute_rank_shifts(
+    result_baseline: "SeriesResult",
+    result_compare: "SeriesResult",
+    cohort: set[str],
+) -> RankShiftSummary:
+    base = series_gross_points(result_baseline, cohort)
+    cmp_ = series_gross_points(result_compare, cohort)
+    base_rank = {s: r for r, (s, _) in enumerate(
+        sorted(base.items(), key=lambda x: x[1]), 1)}
+    cmp_rank = {s: r for r, (s, _) in enumerate(
+        sorted(cmp_.items(), key=lambda x: x[1]), 1)}
+    shifts = [cmp_rank[s] - base_rank[s]
+              for s in cohort if s in base_rank and s in cmp_rank]
+    if not shifts:
+        return RankShiftSummary(0, 0, 0, 0, 0, 0.0, 0)
+    return RankShiftSummary(
+        moved_up=sum(1 for v in shifts if v < 0),
+        moved_down=sum(1 for v in shifts if v > 0),
+        unchanged=sum(1 for v in shifts if v == 0),
+        shifted_2_or_more=sum(1 for v in shifts if abs(v) >= 2),
+        shifted_4_or_more=sum(1 for v in shifts if abs(v) >= 4),
+        mean_abs_shift=sum(abs(v) for v in shifts) / len(shifts),
+        max_abs_shift=max(abs(v) for v in shifts),
+    )
+
+
+def compute_leaderboard_rows(
+    result_baseline: "SeriesResult",
+    result_compare: "SeriesResult",
+    cohort: set[str],
+    names: dict[str, str],
+    top_n: int = 10,
+) -> list[dict]:
+    """Side-by-side leaderboard, sorted by baseline rank."""
+    base = series_gross_points(result_baseline, cohort)
+    cmp_ = series_gross_points(result_compare, cohort)
+    base_lb = sorted(base.items(), key=lambda x: x[1])
+    cmp_rank = {s: r for r, (s, _) in enumerate(
+        sorted(cmp_.items(), key=lambda x: x[1]), 1)}
+    rows = []
+    for rank, (sail, p_base) in enumerate(base_lb[:top_n], 1):
+        rows.append({
+            "base_rank": rank,
+            "sail": sail,
+            "name": names.get(sail, sail),
+            "pts_base": p_base,
+            "pts_cmp": cmp_.get(sail, 0.0),
+            "cmp_rank": cmp_rank.get(sail, 0),
+            "delta": cmp_rank.get(sail, 0) - rank,
+        })
+    return rows
+
+
+def boat_names_in_season(season: "Season") -> dict[str, str]:
+    """Sail # → boat name (from any series where the boat appears)."""
+    out: dict[str, str] = {}
+    for fs in season.series:
+        for c in fs.competitors:
+            if c.sail_number not in out and c.boat_name:
+                out[c.sail_number] = c.boat_name
+    return out
+
+
 def evaluate_profile(
     season: Season,
     profile: NhcProfile,
@@ -831,7 +938,65 @@ def write_report(season: Season, opt: dict[str, Any], min_races: int,
         mark = "✓" if ok else "✗ outside SWNHC2015 shape"
         lines.append(f"- {name}: {mark}")
 
-    # 2. Per-boat TCF trajectories
+    # 2. Reader-friendly: what actually changed in the standings
+    cohort_set = cohort_sails(season, min_races)
+    names = boat_names_in_season(season)
+    res_def = opt["results_default"]
+    res_opt = opt["results_optimum"]
+    lines.append("\n## What changed in the standings\n")
+    lines.append(
+        "Rank shifts and distribution changes between the SWNHC2015 defaults "
+        "and the optimised series-1 profile, for each assessment series.\n"
+    )
+    for i in range(1, len(res_opt)):
+        series_label = f"Series {i + 1}"
+        dist_def = compute_series_distribution(res_def[i], cohort_set)
+        dist_opt = compute_series_distribution(res_opt[i], cohort_set)
+        shifts = compute_rank_shifts(res_def[i], res_opt[i], cohort_set)
+        cohort_n = dist_def.cohort_size
+
+        lines.append(f"\n### {series_label}\n")
+        lines.append(
+            f"- **{shifts.shifted_2_or_more} of {cohort_n} cohort boats** "
+            f"moved by ≥2 places under the optimised warm-up "
+            f"({shifts.shifted_4_or_more} by ≥4)."
+        )
+        lines.append(
+            f"- Mean rank shift: {shifts.mean_abs_shift:.1f} places; "
+            f"max: {shifts.max_abs_shift}."
+        )
+        lines.append(
+            f"- **Points spread** (1st to last): "
+            f"{dist_def.points_range:.0f} → {dist_opt.points_range:.0f}."
+        )
+        lines.append(
+            f"- **Within 5 pts of winner**: "
+            f"{dist_def.within_5_of_winner} → {dist_opt.within_5_of_winner} boats."
+        )
+        lines.append(
+            f"- **Bottom-third / top-third points ratio**: "
+            f"{dist_def.bottom_top_ratio:.2f} → {dist_opt.bottom_top_ratio:.2f} "
+            f"(closer to 1 = flatter distribution)."
+        )
+
+        lines.append("\nTop 10 (sorted by default-profile rank):\n")
+        lines.append("| Rank (def) | Boat | Pts (def) | Pts (opt) | Rank (opt) | Δ |")
+        lines.append("|--:|---|--:|--:|--:|:--:|")
+        rows = compute_leaderboard_rows(res_def[i], res_opt[i], cohort_set, names)
+        for r in rows:
+            if r["delta"] < 0:
+                delta_cell = f"↑{-r['delta']}"
+            elif r["delta"] > 0:
+                delta_cell = f"↓{r['delta']}"
+            else:
+                delta_cell = "·"
+            lines.append(
+                f"| {r['base_rank']} | {r['name']} | "
+                f"{r['pts_base']:.0f} | {r['pts_cmp']:.0f} | "
+                f"{r['cmp_rank']} | {delta_cell} |"
+            )
+
+    # 3. Per-boat TCF trajectories
     traj_path = plots / "trajectories.png"
     plot_trajectories(season, opt, traj_path)
     lines.append("\n## Per-boat TCF trajectories\n")
